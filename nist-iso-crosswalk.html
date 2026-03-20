@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIST 800-53 ↔ ISO 27001 Crosswalk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f6f2;--surface:#ffffff;--surface2:#f0ede6;--border:#e2ddd6;--border2:#ccc8bf;--text:#1a1916;--muted:#7a7671;--nist:#1a4a8a;--nist-bg:#e8f0fb;--nist-border:#b8cef0;--iso:#1a6b3a;--iso-bg:#e6f5ec;--iso-border:#a8d8b8;--partial-bg:#fef5e0;--partial:#8a5a00;--partial-border:#f0d080;--accent:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--text);color:#fff;padding:1.25rem 2rem;display:flex;align-items:flex-start;gap:1.25rem;position:sticky;top:0;z-index:20}
+.hicon{width:40px;height:40px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-top:2px}
+.htxt h1{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.htxt p{font-size:11px;opacity:.5;margin-top:2px}
+.hbadges{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.hb{font-family:'DM Mono',monospace;font-size:10px;padding:2px 8px;border-radius:3px;font-weight:500}
+.hb-n{background:var(--nist);color:#fff}.hb-i{background:var(--iso);color:#fff}.hb-sep{opacity:.4;align-self:center;font-size:13px}
+.dir-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:.65rem 1.5rem;display:flex;align-items:center;gap:.875rem;flex-wrap:wrap}
+.dir-label{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.dir-btns{display:flex;gap:5px}
+.dir-btn{padding:6px 14px;border-radius:6px;border:1.5px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s;white-space:nowrap}
+.dir-btn:hover{border-color:var(--border2);color:var(--text)}
+.dir-btn.an{border-color:var(--nist);background:var(--nist-bg);color:var(--nist)}
+.dir-btn.ai{border-color:var(--iso);background:var(--iso-bg);color:var(--iso)}
+.sb{margin-left:auto;position:relative;flex:0 0 240px}
+.sb input{width:100%;padding:6px 10px 6px 28px;border:1.5px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.sb input:focus{border-color:var(--border2)}
+.sb input::placeholder{color:var(--muted)}
+.sb::before{content:'⌕';position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.container{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 107px)}
+aside{border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;position:sticky;top:107px;height:calc(100vh - 107px);overflow:hidden}
+.aside-hd{padding:.75rem 1.25rem;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.aside-cnt{font-family:'DM Mono',monospace;font-size:10px;background:var(--surface2);padding:2px 6px;border-radius:3px;color:var(--muted)}
+.aside-list{overflow-y:auto;flex:1}
+.aside-list::-webkit-scrollbar{width:4px}
+.aside-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.li{padding:.6rem 1.25rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;display:flex;flex-direction:column;gap:2px}
+.li:hover{background:var(--bg)}
+.li.sel-n{background:var(--nist-bg);border-left:3px solid var(--nist)}
+.li.sel-i{background:var(--iso-bg);border-left:3px solid var(--iso)}
+.li-id{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--nist)}
+.li-id.i{color:var(--iso)}
+.li-nm{font-size:12px;color:var(--text);line-height:1.3}
+.li-ct{font-size:10px;color:var(--muted);margin-top:1px}
+main{padding:1.5rem 2rem;overflow-y:auto;max-height:calc(100vh - 107px)}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;text-align:center;color:var(--muted)}
+.welcome-ico{font-size:2.5rem;margin-bottom:1rem;opacity:.25}
+.welcome h2{font-size:15px;font-weight:500;color:var(--text);margin-bottom:.5rem}
+.welcome p{font-size:13px;line-height:1.6;max-width:340px}
+.dh{border-radius:10px;padding:1.1rem 1.4rem;margin-bottom:1.1rem;border:1.5px solid}
+.dh-n{background:var(--nist-bg);border-color:var(--nist-border)}
+.dh-i{background:var(--iso-bg);border-color:var(--iso-border)}
+.dh-id{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;margin-bottom:3px}
+.dh-id-n{color:var(--nist)}.dh-id-i{color:var(--iso)}
+.dh-name{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.dh-desc{font-size:12px;color:var(--muted);margin-top:.4rem;line-height:1.6}
+.stats-row{display:flex;gap:.6rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:4px;background:var(--surface2);color:var(--muted);font-weight:500}
+.chip strong{color:var(--text)}
+.sec-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.map-cards{display:flex;flex-direction:column;gap:7px;margin-bottom:1.25rem}
+.mc{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:.875rem 1.1rem;cursor:pointer;transition:all .15s;display:flex;gap:.875rem;align-items:flex-start}
+.mc:hover{border-color:var(--border2);background:var(--bg)}
+.mc-id{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;min-width:72px;flex-shrink:0;padding-top:1px}
+.mc-id-n{color:var(--nist)}.mc-id-i{color:var(--iso)}
+.mc-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.pb{font-size:10px;padding:2px 6px;border-radius:3px;background:var(--partial-bg);color:var(--partial);border:1px solid var(--partial-border);white-space:nowrap;flex-shrink:0;font-weight:500}
+.no-map{background:var(--surface2);border:1.5px dashed var(--border);border-radius:8px;padding:1.1rem;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.note{background:var(--partial-bg);border:1px solid var(--partial-border);border-radius:7px;padding:.8rem 1rem;font-size:12px;color:var(--partial);line-height:1.6;margin-top:.875rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hicon">⇄</div>
+  <div class="htxt">
+    <h1>Framework Crosswalk</h1>
+    <p>Bidirectional mapping — NIST SP 800-53 Rev 5 &amp; ISO/IEC 27001:2022</p>
+    <div class="hbadges">
+      <span class="hb hb-n">NIST SP 800-53 Rev 5</span>
+      <span class="hb-sep">⇄</span>
+      <span class="hb hb-i">ISO/IEC 27001:2022</span>
+    </div>
+  </div>
+</header>
+
+<div class="dir-bar">
+  <span class="dir-label">Direction:</span>
+  <div class="dir-btns">
+    <button class="dir-btn an" id="btnN" onclick="setDir('nist')">NIST 800-53 → ISO 27001</button>
+    <button class="dir-btn" id="btnI" onclick="setDir('iso')">ISO 27001 → NIST 800-53</button>
+  </div>
+  <div class="sb"><input type="text" id="q" placeholder="Search ID or name…"></div>
+</div>
+
+<div class="container">
+  <aside>
+    <div class="aside-hd">
+      <span id="asideLbl">NIST Controls</span>
+      <span class="aside-cnt" id="asideCnt">—</span>
+    </div>
+    <div class="aside-list" id="asideList"></div>
+  </aside>
+  <main id="mainPanel">
+    <div class="welcome" id="welcomeEl">
+      <div class="welcome-ico">⇄</div>
+      <h2>Select a control to see its mappings</h2>
+      <p>Pick any control from the sidebar. The panel shows all mapped controls in the other framework, with partial-coverage flags where the mapping is incomplete.</p>
+    </div>
+    <div id="detailEl" style="display:none"></div>
+  </main>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+// Source: NIST SP 800-53 Rev 5 to ISO/IEC 27001:2022 official crosswalk (July 2023)
+// p:true = partial coverage only
+
+const MAP = [
+  {n:"AC-1",nn:"Policy and Procedures",nd:"Develop and disseminate access control policy and procedures.",iso:[{i:"5.2"},{i:"5.3"},{i:"7.5.1"},{i:"7.5.2"},{i:"7.5.3"},{i:"A.5.1"},{i:"A.5.2"},{i:"A.5.4"},{i:"A.5.15"},{i:"A.5.31"},{i:"A.5.36"},{i:"A.5.37"}]},
+  {n:"AC-2",nn:"Account Management",nd:"Manage system accounts including establishing, activating, modifying, reviewing, disabling, and removing.",iso:[{i:"A.5.16"},{i:"A.5.18"},{i:"A.8.2"}]},
+  {n:"AC-3",nn:"Access Enforcement",nd:"Enforce approved authorizations for logical access to information and system resources.",iso:[{i:"A.5.15"},{i:"A.5.33",p:1},{i:"A.8.3"},{i:"A.8.4",p:1},{i:"A.8.18"},{i:"A.8.20"},{i:"A.8.26"}]},
+  {n:"AC-4",nn:"Information Flow Enforcement",nd:"Enforce approved authorizations for controlling the flow of information within and between connected systems.",iso:[{i:"A.5.14"},{i:"A.8.22"},{i:"A.8.23"}]},
+  {n:"AC-5",nn:"Separation of Duties",nd:"Separate duties of individuals to reduce risk of malevolent activity without collusion.",iso:[{i:"A.5.3"}]},
+  {n:"AC-6",nn:"Least Privilege",nd:"Employ the principle of least privilege, allowing only authorized accesses necessary to accomplish assigned tasks.",iso:[{i:"A.5.15",p:1},{i:"A.8.2"},{i:"A.8.18"}]},
+  {n:"AC-7",nn:"Unsuccessful Logon Attempts",nd:"Enforce limit of consecutive invalid logon attempts and automatically lock the account.",iso:[{i:"A.8.5",p:1}]},
+  {n:"AC-8",nn:"System Use Notification",nd:"Display approved system use notification message before granting access.",iso:[{i:"A.8.5",p:1}]},
+  {n:"AC-9",nn:"Previous Logon Notification",nd:"Notify user of date and time of last logon upon successful access.",iso:[{i:"A.8.5",p:1}]},
+  {n:"AC-10",nn:"Concurrent Session Control",nd:"Limit the number of concurrent sessions for each system account.",iso:[]},
+  {n:"AC-11",nn:"Device Lock",nd:"Prevent further access by initiating session lock after period of inactivity.",iso:[{i:"A.8.1",p:1}]},
+  {n:"AC-12",nn:"Session Termination",nd:"Automatically terminate a user session after defined conditions or trigger events.",iso:[{i:"A.8.5",p:1}]},
+  {n:"AC-14",nn:"Permitted Actions Without Identification",nd:"Identify user actions that can be performed without identification or authentication.",iso:[{i:"A.5.15",p:1}]},
+  {n:"AC-17",nn:"Remote Access",nd:"Establish usage restrictions and implementation guidance for remote access.",iso:[{i:"A.5.14"},{i:"A.6.7"},{i:"A.8.20"}]},
+  {n:"AC-18",nn:"Wireless Access",nd:"Establish configuration requirements and implementation guidance for wireless access.",iso:[{i:"A.8.20"},{i:"A.8.21"}]},
+  {n:"AC-19",nn:"Access Control for Mobile Devices",nd:"Establish configuration requirements for organization-controlled mobile devices.",iso:[{i:"A.8.1"}]},
+  {n:"AC-20",nn:"Use of External Systems",nd:"Establish terms and conditions for authorized individuals accessing the system from external systems.",iso:[{i:"A.5.19"},{i:"A.6.7"},{i:"A.8.1",p:1}]},
+  {n:"AC-21",nn:"Information Sharing",nd:"Enable authorized users to determine whether access authorizations match access restrictions on information being shared.",iso:[{i:"A.5.14"}]},
+  {n:"AC-22",nn:"Publicly Accessible Content",nd:"Designate individuals authorized to post information on publicly accessible systems.",iso:[{i:"A.5.14",p:1}]},
+  {n:"AT-1",nn:"Policy and Procedures",nd:"Develop and disseminate awareness and training policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"7.5.2"},{i:"7.5.3"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"AT-2",nn:"Literacy Training and Awareness",nd:"Provide security literacy training and awareness to system users.",iso:[{i:"A.6.3"},{i:"A.8.7"}]},
+  {n:"AT-3",nn:"Role-Based Training",nd:"Provide role-based security and privacy training to personnel with assigned roles.",iso:[{i:"A.6.3"}]},
+  {n:"AT-4",nn:"Training Records",nd:"Document and monitor information security training activities.",iso:[{i:"A.6.3",p:1}]},
+  {n:"AU-1",nn:"Policy and Procedures",nd:"Develop and disseminate audit and accountability policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"AU-2",nn:"Event Logging",nd:"Identify the types of events the system is capable of logging.",iso:[{i:"A.8.15"},{i:"A.8.16"}]},
+  {n:"AU-3",nn:"Content of Audit Records",nd:"Ensure audit records contain sufficient information to establish what occurred, when, and where.",iso:[{i:"A.8.15"}]},
+  {n:"AU-4",nn:"Audit Log Storage Capacity",nd:"Allocate audit log storage capacity to accommodate retention requirements.",iso:[{i:"A.8.15",p:1}]},
+  {n:"AU-5",nn:"Response to Audit Logging Process Failures",nd:"Alert personnel in the event of an audit logging process failure.",iso:[{i:"A.8.15",p:1},{i:"A.8.16",p:1}]},
+  {n:"AU-6",nn:"Audit Record Review, Analysis, and Reporting",nd:"Review and analyze system audit records for indications of inappropriate or unusual activity.",iso:[{i:"A.8.15"},{i:"A.8.16"}]},
+  {n:"AU-7",nn:"Audit Record Reduction and Report Generation",nd:"Provide audit record reduction and report generation capability.",iso:[{i:"A.8.15",p:1}]},
+  {n:"AU-8",nn:"Time Stamps",nd:"Use internal system clocks to generate time stamps for audit records.",iso:[{i:"A.8.15",p:1},{i:"A.8.17"}]},
+  {n:"AU-9",nn:"Protection of Audit Information",nd:"Protect audit information and tools from unauthorized access, modification, and deletion.",iso:[{i:"A.8.15",p:1}]},
+  {n:"AU-10",nn:"Non-Repudiation",nd:"Provide irrefutable evidence that an individual has performed a specific action.",iso:[{i:"A.8.15",p:1}]},
+  {n:"AU-11",nn:"Audit Record Retention",nd:"Retain audit records to support after-the-fact investigations.",iso:[{i:"A.8.15",p:1}]},
+  {n:"AU-12",nn:"Audit Record Generation",nd:"Provide audit record generation capability for the event types the system is capable of auditing.",iso:[{i:"A.8.15"},{i:"A.8.16"}]},
+  {n:"CA-1",nn:"Policy and Procedures",nd:"Develop and disseminate assessment, authorization and monitoring policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"CA-2",nn:"Control Assessments",nd:"Develop a control assessment plan and assess controls to determine the extent to which they are correctly implemented.",iso:[{i:"A.5.35"},{i:"A.5.36"}]},
+  {n:"CA-3",nn:"Information Exchange",nd:"Approve and manage the exchange of information between the system and other systems.",iso:[{i:"A.5.14"},{i:"A.8.22"}]},
+  {n:"CA-5",nn:"Plan of Action and Milestones",nd:"Develop a plan of action and milestones to document planned remediation actions.",iso:[{i:"A.5.35",p:1},{i:"A.5.36",p:1}]},
+  {n:"CA-6",nn:"Authorization",nd:"Assign a senior official as the authorizing official and authorize the system before commencing operations.",iso:[{i:"A.5.2",p:1}]},
+  {n:"CA-7",nn:"Continuous Monitoring",nd:"Develop a system-level continuous monitoring strategy.",iso:[{i:"A.5.35"},{i:"A.8.16"}]},
+  {n:"CA-8",nn:"Penetration Testing",nd:"Conduct penetration testing on the system or system components.",iso:[{i:"A.5.35",p:1},{i:"A.8.8",p:1}]},
+  {n:"CA-9",nn:"Internal System Connections",nd:"Authorize internal connections of system components to the system.",iso:[{i:"A.8.20",p:1},{i:"A.8.22",p:1}]},
+  {n:"CM-1",nn:"Policy and Procedures",nd:"Develop and disseminate configuration management policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"CM-2",nn:"Baseline Configuration",nd:"Develop, document, and maintain under configuration control a current baseline configuration.",iso:[{i:"A.8.9"}]},
+  {n:"CM-3",nn:"Configuration Change Control",nd:"Determine the types of changes to the system that are configuration-controlled.",iso:[{i:"A.5.37"},{i:"A.8.9"},{i:"A.8.32"}]},
+  {n:"CM-4",nn:"Impact Analyses",nd:"Analyze changes to the system to determine potential security and privacy impacts prior to change implementation.",iso:[{i:"A.8.32",p:1}]},
+  {n:"CM-5",nn:"Access Restrictions for Change",nd:"Define, document, approve, and enforce access restrictions associated with changes.",iso:[{i:"A.8.2",p:1},{i:"A.8.32",p:1}]},
+  {n:"CM-6",nn:"Configuration Settings",nd:"Establish and document configuration settings for technology products.",iso:[{i:"A.8.9"}]},
+  {n:"CM-7",nn:"Least Functionality",nd:"Configure the system to provide only essential capabilities.",iso:[{i:"A.8.2",p:1},{i:"A.8.9",p:1}]},
+  {n:"CM-8",nn:"System Component Inventory",nd:"Develop and document an inventory of system components.",iso:[{i:"A.5.9"},{i:"A.5.10"}]},
+  {n:"CM-9",nn:"Configuration Management Plan",nd:"Develop, document, and implement a configuration management plan.",iso:[{i:"A.5.37",p:1},{i:"A.8.9",p:1}]},
+  {n:"CM-10",nn:"Software Usage Restrictions",nd:"Use software in accordance with contract agreements and copyright laws.",iso:[{i:"A.5.32"}]},
+  {n:"CM-11",nn:"User-Installed Software",nd:"Establish policies governing the installation of software by users.",iso:[{i:"A.8.19"}]},
+  {n:"CM-12",nn:"Information Location",nd:"Identify and document the location of information and system components.",iso:[{i:"A.5.9",p:1},{i:"A.5.10",p:1}]},
+  {n:"CP-1",nn:"Policy and Procedures",nd:"Develop and disseminate contingency planning policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.29"},{i:"A.5.37"}]},
+  {n:"CP-2",nn:"Contingency Plan",nd:"Develop a contingency plan identifying essential missions and business functions.",iso:[{i:"A.5.29"},{i:"A.5.30"}]},
+  {n:"CP-3",nn:"Contingency Training",nd:"Provide contingency training to system users consistent with assigned roles.",iso:[{i:"A.5.29",p:1},{i:"A.6.3",p:1}]},
+  {n:"CP-4",nn:"Contingency Plan Testing",nd:"Test the contingency plan to determine effectiveness and organizational readiness.",iso:[{i:"A.5.29",p:1},{i:"A.5.30",p:1}]},
+  {n:"CP-6",nn:"Alternate Storage Site",nd:"Establish an alternate storage site to permit retrieval of system backup information.",iso:[{i:"A.5.29",p:1},{i:"A.8.13"}]},
+  {n:"CP-7",nn:"Alternate Processing Site",nd:"Establish an alternate processing site to permit resumption of essential operations.",iso:[{i:"A.5.29",p:1},{i:"A.5.30",p:1}]},
+  {n:"CP-8",nn:"Telecommunications Services",nd:"Establish alternate telecommunications services to resume essential operations.",iso:[{i:"A.5.29",p:1},{i:"A.5.30",p:1}]},
+  {n:"CP-9",nn:"System Backup",nd:"Conduct backups of user-level and system-level information at defined frequencies.",iso:[{i:"A.8.13"}]},
+  {n:"CP-10",nn:"System Recovery and Reconstitution",nd:"Provide for the recovery and reconstitution of the system to a known state.",iso:[{i:"A.5.29",p:1},{i:"A.8.13",p:1}]},
+  {n:"IA-1",nn:"Policy and Procedures",nd:"Develop and disseminate identification and authentication policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"IA-2",nn:"Identification and Authentication (Organizational Users)",nd:"Uniquely identify and authenticate organizational users.",iso:[{i:"A.8.2"},{i:"A.8.5"}]},
+  {n:"IA-3",nn:"Device Identification and Authentication",nd:"Uniquely identify and authenticate devices before establishing connections.",iso:[{i:"A.8.5",p:1}]},
+  {n:"IA-4",nn:"Identifier Management",nd:"Manage system identifiers by receiving authorization to assign an identifier and preventing reuse.",iso:[{i:"A.5.16"}]},
+  {n:"IA-5",nn:"Authenticator Management",nd:"Manage system authenticators by verifying identity and establishing initial authenticator content.",iso:[{i:"A.5.17"},{i:"A.8.5"}]},
+  {n:"IA-6",nn:"Authentication Feedback",nd:"Obscure feedback of authentication information during the authentication process.",iso:[{i:"A.8.5",p:1}]},
+  {n:"IA-7",nn:"Cryptographic Module Authentication",nd:"Implement mechanisms for authentication to a cryptographic module.",iso:[{i:"A.8.24",p:1}]},
+  {n:"IA-8",nn:"Identification and Authentication (Non-Organizational Users)",nd:"Uniquely identify and authenticate non-organizational users.",iso:[{i:"A.5.16",p:1},{i:"A.8.2",p:1},{i:"A.8.5",p:1}]},
+  {n:"IA-11",nn:"Re-Authentication",nd:"Require users to re-authenticate when defined conditions or trigger events occur.",iso:[{i:"A.8.5",p:1}]},
+  {n:"IA-12",nn:"Identity Proofing",nd:"Identity-proof users that require accounts for logical access based on identity assurance level requirements.",iso:[{i:"A.5.16",p:1}]},
+  {n:"IR-1",nn:"Policy and Procedures",nd:"Develop and disseminate incident response policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.24"},{i:"A.5.37"}]},
+  {n:"IR-2",nn:"Incident Response Training",nd:"Provide incident response training to system users consistent with assigned roles.",iso:[{i:"A.5.24",p:1},{i:"A.6.3",p:1}]},
+  {n:"IR-3",nn:"Incident Response Testing",nd:"Test the incident response capability to determine effectiveness.",iso:[{i:"A.5.24",p:1}]},
+  {n:"IR-4",nn:"Incident Handling",nd:"Implement an incident handling capability including preparation, detection, containment, eradication, and recovery.",iso:[{i:"A.5.24"},{i:"A.5.25"},{i:"A.5.26"},{i:"A.5.27"}]},
+  {n:"IR-5",nn:"Incident Monitoring",nd:"Track and document incidents.",iso:[{i:"A.5.24"},{i:"A.5.25"}]},
+  {n:"IR-6",nn:"Incident Reporting",nd:"Require personnel to report suspected incidents within a defined time period.",iso:[{i:"A.5.24"},{i:"A.6.8"}]},
+  {n:"IR-7",nn:"Incident Response Assistance",nd:"Provide an incident response support resource offering advice and assistance to users.",iso:[{i:"A.5.24",p:1}]},
+  {n:"IR-8",nn:"Incident Response Plan",nd:"Develop an incident response plan providing a roadmap for implementing the incident response capability.",iso:[{i:"A.5.24"},{i:"A.5.26"}]},
+  {n:"MA-1",nn:"Policy and Procedures",nd:"Develop and disseminate system maintenance policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"MA-2",nn:"Controlled Maintenance",nd:"Schedule, document, and review records of maintenance on system components.",iso:[{i:"A.5.37",p:1},{i:"A.8.13",p:1}]},
+  {n:"MA-3",nn:"Maintenance Tools",nd:"Approve, control, and monitor the use of system maintenance tools.",iso:[{i:"A.8.9",p:1},{i:"A.8.30",p:1}]},
+  {n:"MA-4",nn:"Nonlocal Maintenance",nd:"Approve and monitor nonlocal maintenance and diagnostic activities.",iso:[{i:"A.8.9",p:1}]},
+  {n:"MA-5",nn:"Maintenance Personnel",nd:"Establish a process for maintenance personnel authorization.",iso:[{i:"A.5.19",p:1}]},
+  {n:"MA-6",nn:"Timely Maintenance",nd:"Obtain maintenance support and spare parts within a defined time period of failure.",iso:[]},
+  {n:"MP-1",nn:"Policy and Procedures",nd:"Develop and disseminate media protection policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"MP-2",nn:"Media Access",nd:"Restrict access to digital and non-digital media to authorized individuals.",iso:[{i:"A.7.10"},{i:"A.7.14"}]},
+  {n:"MP-3",nn:"Media Marking",nd:"Mark system media indicating distribution limitations and security markings.",iso:[{i:"A.5.12",p:1},{i:"A.5.13",p:1}]},
+  {n:"MP-4",nn:"Media Storage",nd:"Physically control and securely store digital and non-digital media.",iso:[{i:"A.7.10"}]},
+  {n:"MP-5",nn:"Media Transport",nd:"Protect and control system media during transport outside controlled areas.",iso:[{i:"A.5.14",p:1},{i:"A.7.10"}]},
+  {n:"MP-6",nn:"Media Sanitization",nd:"Sanitize system media prior to disposal, release, or reuse.",iso:[{i:"A.7.10"},{i:"A.7.14"}]},
+  {n:"MP-7",nn:"Media Use",nd:"Restrict or prohibit the use of defined types of system media.",iso:[{i:"A.7.10",p:1}]},
+  {n:"PE-1",nn:"Policy and Procedures",nd:"Develop and disseminate physical and environmental protection policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"PE-2",nn:"Physical Access Authorizations",nd:"Develop and maintain a list of individuals with authorized access to the facility.",iso:[{i:"A.7.2"},{i:"A.7.3"}]},
+  {n:"PE-3",nn:"Physical Access Control",nd:"Enforce physical access authorizations at entry and exit points to the facility.",iso:[{i:"A.7.2"},{i:"A.7.3"},{i:"A.7.4"}]},
+  {n:"PE-4",nn:"Access Control for Transmission",nd:"Control physical access to system distribution and transmission lines.",iso:[{i:"A.7.12"}]},
+  {n:"PE-5",nn:"Access Control for Output Devices",nd:"Control physical access to output from output devices.",iso:[{i:"A.7.3",p:1}]},
+  {n:"PE-6",nn:"Monitoring Physical Access",nd:"Monitor physical access to the facility to detect and respond to physical security incidents.",iso:[{i:"A.7.4"}]},
+  {n:"PE-8",nn:"Visitor Access Records",nd:"Maintain visitor access records to the facility.",iso:[{i:"A.7.2",p:1}]},
+  {n:"PE-9",nn:"Power Equipment and Cabling",nd:"Protect power equipment and cabling from damage.",iso:[{i:"A.7.11"},{i:"A.7.12"}]},
+  {n:"PE-10",nn:"Emergency Shutoff",nd:"Provide capability to shut off power to the system in emergency situations.",iso:[{i:"A.7.11",p:1}]},
+  {n:"PE-11",nn:"Emergency Power",nd:"Provide short-term uninterruptible power supply.",iso:[{i:"A.7.11"}]},
+  {n:"PE-12",nn:"Emergency Lighting",nd:"Employ and maintain automatic emergency lighting.",iso:[{i:"A.7.11",p:1}]},
+  {n:"PE-13",nn:"Fire Protection",nd:"Employ and maintain fire detection and suppression systems.",iso:[{i:"A.7.11"},{i:"A.7.13"}]},
+  {n:"PE-14",nn:"Environmental Controls",nd:"Maintain temperature and humidity levels within the facility.",iso:[{i:"A.7.11"}]},
+  {n:"PE-15",nn:"Water Damage Protection",nd:"Protect the system from damage from water leakage.",iso:[{i:"A.7.11"},{i:"A.7.13",p:1}]},
+  {n:"PE-16",nn:"Delivery and Removal",nd:"Authorize and control system-related items entering and exiting the facility.",iso:[{i:"A.7.10",p:1}]},
+  {n:"PE-17",nn:"Alternate Work Site",nd:"Employ controls at alternate work sites.",iso:[{i:"A.6.7"},{i:"A.7.2",p:1}]},
+  {n:"PE-18",nn:"Location of System Components",nd:"Position system components to minimize potential damage from physical and environmental hazards.",iso:[{i:"A.7.1",p:1},{i:"A.7.11",p:1}]},
+  {n:"PL-1",nn:"Policy and Procedures",nd:"Develop and disseminate planning policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"PL-2",nn:"System Security and Privacy Plans",nd:"Develop security and privacy plans for the system.",iso:[{i:"5.2"},{i:"A.5.1"}]},
+  {n:"PL-4",nn:"Rules of Behavior",nd:"Establish and provide users with rules describing their responsibilities.",iso:[{i:"A.5.10"},{i:"A.6.2"}]},
+  {n:"PL-8",nn:"Security and Privacy Architectures",nd:"Develop security and privacy architectures for the system.",iso:[{i:"A.5.1",p:1},{i:"A.8.25",p:1}]},
+  {n:"PM-1",nn:"Information Security Program Plan",nd:"Develop and disseminate an organization-wide information security program plan.",iso:[{i:"4.1"},{i:"4.2"},{i:"5.1"},{i:"6.1"},{i:"6.2"}]},
+  {n:"PM-2",nn:"Information Security Program Leadership Role",nd:"Appoint a senior agency information security officer.",iso:[{i:"5.1"},{i:"5.3"}]},
+  {n:"PM-9",nn:"Risk Management Strategy",nd:"Develop and implement an organization-wide risk management strategy.",iso:[{i:"6.1"},{i:"6.1.2"},{i:"6.1.3"}]},
+  {n:"PM-10",nn:"Authorization Process",nd:"Manage the security and privacy state of organizational systems through authorization processes.",iso:[{i:"5.2",p:1},{i:"6.1",p:1}]},
+  {n:"PS-1",nn:"Policy and Procedures",nd:"Develop and disseminate personnel security policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"PS-2",nn:"Position Risk Designation",nd:"Assign a risk designation to all organizational positions.",iso:[{i:"A.6.1"}]},
+  {n:"PS-3",nn:"Personnel Screening",nd:"Screen individuals prior to authorizing access.",iso:[{i:"A.6.1"}]},
+  {n:"PS-4",nn:"Personnel Termination",nd:"Upon termination, disable access and conduct exit interviews.",iso:[{i:"A.6.5"}]},
+  {n:"PS-5",nn:"Personnel Transfer",nd:"Review access authorizations when personnel are reassigned or transferred.",iso:[{i:"A.6.5",p:1}]},
+  {n:"PS-6",nn:"Access Agreements",nd:"Develop and document access agreements for organizational systems.",iso:[{i:"A.6.2"},{i:"A.5.20"}]},
+  {n:"PS-7",nn:"External Personnel Security",nd:"Establish personnel security requirements for external providers.",iso:[{i:"A.5.19"},{i:"A.5.20"}]},
+  {n:"PS-8",nn:"Personnel Sanctions",nd:"Employ a formal sanctions process for individuals failing to comply with policies.",iso:[{i:"A.6.4"}]},
+  {n:"PT-1",nn:"Policy and Procedures",nd:"Develop and disseminate PII processing and transparency policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"}]},
+  {n:"PT-2",nn:"Authority to Process PII",nd:"Determine and document the legal authority that permits the collection, use, and sharing of PII.",iso:[]},
+  {n:"PT-3",nn:"PII Processing Purposes",nd:"Identify and document the purpose for which PII is collected, used, maintained, and shared.",iso:[]},
+  {n:"PT-5",nn:"Privacy Notice",nd:"Provide notice to individuals about the processing of their PII.",iso:[]},
+  {n:"PT-6",nn:"System of Records Notice",nd:"Keep an accurate accounting of disclosures of PII.",iso:[]},
+  {n:"RA-1",nn:"Policy and Procedures",nd:"Develop and disseminate risk assessment policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"RA-2",nn:"Security Categorization",nd:"Categorize the system and information it processes, stores, and transmits.",iso:[{i:"A.5.12"}]},
+  {n:"RA-3",nn:"Risk Assessment",nd:"Conduct a risk assessment including likelihood and magnitude of harm.",iso:[{i:"6.1.2"},{i:"8.2"}]},
+  {n:"RA-5",nn:"Vulnerability Monitoring and Scanning",nd:"Monitor and scan for vulnerabilities in the system.",iso:[{i:"A.5.35",p:1},{i:"A.8.7",p:1},{i:"A.8.8"}]},
+  {n:"RA-7",nn:"Risk Response",nd:"Respond to findings from security and privacy assessments in accordance with risk tolerance.",iso:[{i:"6.1.3"},{i:"8.3"}]},
+  {n:"RA-8",nn:"Privacy Impact Assessments",nd:"Conduct privacy impact assessments for systems or activities involving PII.",iso:[]},
+  {n:"SA-1",nn:"Policy and Procedures",nd:"Develop and disseminate system and services acquisition policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"SA-2",nn:"Allocation of Resources",nd:"Determine and document security requirements and allocate resources.",iso:[{i:"5.1",p:1},{i:"7.1",p:1}]},
+  {n:"SA-3",nn:"System Development Life Cycle",nd:"Acquire and develop the system using a system development life cycle incorporating security.",iso:[{i:"A.8.25"},{i:"A.8.26"}]},
+  {n:"SA-4",nn:"Acquisition Process",nd:"Include security requirements in contracts for systems, components, or services.",iso:[{i:"A.5.20"},{i:"A.5.21"}]},
+  {n:"SA-5",nn:"System Documentation",nd:"Obtain and distribute administrator documentation for the system.",iso:[{i:"A.8.9",p:1}]},
+  {n:"SA-8",nn:"Security and Privacy Engineering Principles",nd:"Apply security and privacy engineering principles in the specification, design, and development.",iso:[{i:"A.8.25"},{i:"A.8.27"}]},
+  {n:"SA-9",nn:"External System Services",nd:"Require that providers of external services comply with organizational security requirements.",iso:[{i:"A.5.19"},{i:"A.5.20"},{i:"A.5.21"},{i:"A.5.22"}]},
+  {n:"SA-10",nn:"Developer Configuration Management",nd:"Require the developer to manage the configuration during development.",iso:[{i:"A.8.9",p:1},{i:"A.8.25",p:1},{i:"A.8.32",p:1}]},
+  {n:"SA-11",nn:"Developer Testing and Evaluation",nd:"Require the developer to implement a plan for ongoing security assessments.",iso:[{i:"A.8.25",p:1},{i:"A.8.29"}]},
+  {n:"SA-15",nn:"Development Process, Standards, and Tools",nd:"Require the developer to follow a documented development process.",iso:[{i:"A.8.25",p:1},{i:"A.8.28",p:1}]},
+  {n:"SA-16",nn:"Developer-Provided Training",nd:"Require the developer to provide training on the correct use of security functions.",iso:[{i:"A.6.3",p:1}]},
+  {n:"SA-17",nn:"Developer Security and Privacy Architecture and Design",nd:"Require the developer to produce a design specification and security architecture.",iso:[{i:"A.8.25",p:1},{i:"A.8.27",p:1}]},
+  {n:"SA-22",nn:"Unsupported System Components",nd:"Replace system components when support is no longer available from the developer.",iso:[{i:"A.8.8",p:1}]},
+  {n:"SC-1",nn:"Policy and Procedures",nd:"Develop and disseminate system and communications protection policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"SC-2",nn:"Separation of System and User Functionality",nd:"Separate user functionality from system management functionality.",iso:[{i:"A.8.2",p:1}]},
+  {n:"SC-3",nn:"Security Function Isolation",nd:"Isolate security functions from non-security functions.",iso:[{i:"A.8.2",p:1}]},
+  {n:"SC-4",nn:"Information in Shared System Resources",nd:"Prevent unauthorized information transfer via shared system resources.",iso:[{i:"A.8.10",p:1}]},
+  {n:"SC-5",nn:"Denial of Service Protection",nd:"Protect against or limit the effects of denial-of-service events.",iso:[{i:"A.8.6"}]},
+  {n:"SC-7",nn:"Boundary Protection",nd:"Monitor and control communications at the external boundary of the system.",iso:[{i:"A.8.20"},{i:"A.8.21"},{i:"A.8.22"}]},
+  {n:"SC-8",nn:"Transmission Confidentiality and Integrity",nd:"Implement safeguards to prevent unauthorized disclosure during transmission.",iso:[{i:"A.8.20",p:1},{i:"A.8.24"}]},
+  {n:"SC-10",nn:"Network Disconnect",nd:"Terminate the network connection at the end of the session or after inactivity.",iso:[{i:"A.8.20",p:1}]},
+  {n:"SC-12",nn:"Cryptographic Key Establishment and Management",nd:"Establish and manage cryptographic keys when cryptography is employed.",iso:[{i:"A.8.24"}]},
+  {n:"SC-13",nn:"Cryptographic Protection",nd:"Implement FIPS-validated or NSA-approved cryptography.",iso:[{i:"A.8.24"}]},
+  {n:"SC-15",nn:"Collaborative Computing Devices and Applications",nd:"Prohibit remote activation of collaborative computing devices.",iso:[{i:"A.6.7",p:1},{i:"A.7.3",p:1}]},
+  {n:"SC-17",nn:"Public Key Infrastructure Certificates",nd:"Issue public key certificates under an appropriate certificate policy.",iso:[{i:"A.8.24",p:1}]},
+  {n:"SC-18",nn:"Mobile Code",nd:"Define acceptable mobile code and authorize, monitor, and control its use.",iso:[{i:"A.8.19",p:1}]},
+  {n:"SC-19",nn:"Voice over IP",nd:"Establish usage restrictions and implementation guidance for VoIP technologies.",iso:[{i:"A.8.20",p:1},{i:"A.8.21",p:1}]},
+  {n:"SC-20",nn:"Secure Name/Address Resolution (Authoritative Source)",nd:"Provide data origin authentication and integrity verification with authoritative name resolution data.",iso:[{i:"A.8.20",p:1},{i:"A.8.21",p:1}]},
+  {n:"SC-21",nn:"Secure Name/Address Resolution (Recursive Resolver)",nd:"Request and perform data origin authentication on name/address resolution responses.",iso:[{i:"A.8.20",p:1},{i:"A.8.21",p:1}]},
+  {n:"SC-22",nn:"Architecture and Provisioning for Name/Address Resolution",nd:"Ensure systems providing name/address resolution are fault-tolerant.",iso:[{i:"A.8.20",p:1},{i:"A.8.21",p:1}]},
+  {n:"SC-23",nn:"Session Authenticity",nd:"Protect the authenticity of communications sessions.",iso:[{i:"A.8.20",p:1},{i:"A.8.24",p:1}]},
+  {n:"SC-24",nn:"Fail in Known State",nd:"Fail to a defined known-state in the event of system failure.",iso:[{i:"A.8.6",p:1}]},
+  {n:"SC-28",nn:"Protection of Information at Rest",nd:"Protect the confidentiality and integrity of information at rest.",iso:[{i:"A.5.33"},{i:"A.8.24"}]},
+  {n:"SC-39",nn:"Process Isolation",nd:"Maintain a separate execution domain for each executing system process.",iso:[{i:"A.8.2",p:1},{i:"A.8.22",p:1}]},
+  {n:"SI-1",nn:"Policy and Procedures",nd:"Develop and disseminate system and information integrity policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.37"}]},
+  {n:"SI-2",nn:"Flaw Remediation",nd:"Identify, report, and correct information system flaws.",iso:[{i:"A.8.8"}]},
+  {n:"SI-3",nn:"Malicious Code Protection",nd:"Implement malicious code protection at system entry and exit points.",iso:[{i:"A.8.7"}]},
+  {n:"SI-4",nn:"System Monitoring",nd:"Monitor the system to detect attacks and indicators of potential attacks.",iso:[{i:"A.8.15"},{i:"A.8.16"}]},
+  {n:"SI-5",nn:"Security Alerts, Advisories, and Directives",nd:"Receive and disseminate system security alerts, advisories, and directives.",iso:[{i:"A.5.7"}]},
+  {n:"SI-6",nn:"Security and Privacy Function Verification",nd:"Verify the correct operation of defined security and privacy functions.",iso:[{i:"A.8.16",p:1}]},
+  {n:"SI-7",nn:"Software, Firmware, and Information Integrity",nd:"Employ integrity verification tools to detect unauthorized changes.",iso:[{i:"A.8.7",p:1},{i:"A.8.16",p:1}]},
+  {n:"SI-8",nn:"Spam Protection",nd:"Employ spam protection mechanisms at system entry and exit points.",iso:[{i:"A.8.7",p:1}]},
+  {n:"SI-10",nn:"Information Input Validation",nd:"Check the validity of the inputs to the system.",iso:[{i:"A.8.26"}]},
+  {n:"SI-11",nn:"Error Handling",nd:"Generate error messages that provide information for corrective actions without revealing exploitable information.",iso:[{i:"A.8.26",p:1}]},
+  {n:"SI-12",nn:"Information Management and Retention",nd:"Manage and retain information within the system in accordance with applicable laws.",iso:[{i:"A.5.33"},{i:"A.5.34"}]},
+  {n:"SI-16",nn:"Memory Protection",nd:"Implement controls to protect system memory from unauthorized code execution.",iso:[{i:"A.8.7",p:1}]},
+  {n:"SR-1",nn:"Policy and Procedures",nd:"Develop and disseminate supply chain risk management policy and procedures.",iso:[{i:"5.2"},{i:"7.5.1"},{i:"A.5.1"},{i:"A.5.19"},{i:"A.5.37"}]},
+  {n:"SR-2",nn:"Supply Chain Risk Management Plan",nd:"Develop, update, and implement supply chain risk management plans.",iso:[{i:"A.5.19"},{i:"A.5.21"}]},
+  {n:"SR-3",nn:"Supply Chain Controls and Processes",nd:"Implement supply chain controls to protect against supply chain risks.",iso:[{i:"A.5.19"},{i:"A.5.20"},{i:"A.5.21"}]},
+  {n:"SR-5",nn:"Acquisition Strategies, Tools, and Methods",nd:"Employ acquisition strategies to protect against supply chain risks.",iso:[{i:"A.5.19"},{i:"A.5.20"}]},
+  {n:"SR-6",nn:"Supplier Assessments and Reviews",nd:"Assess supply chain risks associated with suppliers.",iso:[{i:"A.5.19"},{i:"A.5.22"}]},
+  {n:"SR-7",nn:"Supply Chain Operations Security",nd:"Employ operations security controls to protect supply chain-related information.",iso:[{i:"A.5.19",p:1},{i:"A.5.23",p:1}]},
+  {n:"SR-8",nn:"Notification Agreements",nd:"Establish agreements for notification of supply chain compromises.",iso:[{i:"A.5.19",p:1},{i:"A.5.20",p:1}]},
+  {n:"SR-9",nn:"Tamper Resistance and Detection",nd:"Implement a tamper protection program for the system.",iso:[{i:"A.5.19",p:1},{i:"A.7.8",p:1}]},
+  {n:"SR-11",nn:"Component Authenticity",nd:"Implement a component authenticity program to detect counterfeit components.",iso:[{i:"A.5.19",p:1},{i:"A.5.21",p:1}]},
+  {n:"SR-12",nn:"Component Disposal",nd:"Dispose of system components using defined techniques and methods.",iso:[{i:"A.5.19",p:1},{i:"A.7.14"}]},
+];
+
+const ISO_NAMES = {
+  "4.1":"Understanding the Organization and its Context","4.2":"Understanding the Needs of Interested Parties",
+  "5.1":"Leadership and Commitment","5.2":"Policy","5.3":"Organizational Roles, Responsibilities and Authorities",
+  "6.1":"Actions to Address Risks and Opportunities","6.1.2":"Information Security Risk Assessment",
+  "6.1.3":"Information Security Risk Treatment","6.2":"Information Security Objectives","7.1":"Resources",
+  "7.5.1":"Documented Information — General","7.5.2":"Creating and Updating Documented Information",
+  "7.5.3":"Control of Documented Information","8.2":"Information Security Risk Assessment (Operational)",
+  "8.3":"Information Security Risk Treatment (Operational)",
+  "A.5.1":"Policies for Information Security","A.5.2":"Information Security Roles and Responsibilities",
+  "A.5.3":"Segregation of Duties","A.5.4":"Management Responsibilities","A.5.7":"Threat Intelligence",
+  "A.5.9":"Inventory of Information and Other Associated Assets","A.5.10":"Acceptable Use of Information and Other Assets",
+  "A.5.12":"Classification of Information","A.5.13":"Labelling of Information",
+  "A.5.14":"Information Transfer","A.5.15":"Access Control","A.5.16":"Identity Management",
+  "A.5.17":"Authentication Information","A.5.18":"Access Rights",
+  "A.5.19":"Information Security in Supplier Relationships",
+  "A.5.20":"Addressing Information Security Within Supplier Agreements",
+  "A.5.21":"Managing Information Security in the ICT Supply Chain",
+  "A.5.22":"Monitoring, Review and Change Management of Supplier Services",
+  "A.5.23":"Information Security for Use of Cloud Services",
+  "A.5.24":"Information Security Incident Management Planning and Preparation",
+  "A.5.25":"Assessment and Decision on Information Security Events",
+  "A.5.26":"Response to Information Security Incidents",
+  "A.5.27":"Learning from Information Security Incidents",
+  "A.5.29":"Information Security During Disruption",
+  "A.5.30":"ICT Readiness for Business Continuity",
+  "A.5.31":"Legal, Statutory, Regulatory and Contractual Requirements",
+  "A.5.32":"Intellectual Property Rights","A.5.33":"Protection of Records",
+  "A.5.34":"Privacy and Protection of PII",
+  "A.5.35":"Independent Review of Information Security",
+  "A.5.36":"Compliance with Policies, Rules and Standards for Information Security",
+  "A.5.37":"Documented Operating Procedures",
+  "A.6.1":"Screening","A.6.2":"Terms and Conditions of Employment",
+  "A.6.3":"Information Security Awareness, Education and Training",
+  "A.6.4":"Disciplinary Process","A.6.5":"Responsibilities After Termination or Change of Employment",
+  "A.6.7":"Remote Working","A.6.8":"Information Security Event Reporting",
+  "A.7.1":"Physical Security Perimeters","A.7.2":"Physical Entry",
+  "A.7.3":"Securing Offices, Rooms and Facilities","A.7.4":"Physical Security Monitoring",
+  "A.7.8":"Equipment Siting and Protection","A.7.10":"Storage Media",
+  "A.7.11":"Supporting Utilities","A.7.12":"Cabling Security",
+  "A.7.13":"Equipment Maintenance","A.7.14":"Secure Disposal or Re-Use of Equipment",
+  "A.8.1":"User Endpoint Devices","A.8.2":"Privileged Access Rights",
+  "A.8.3":"Information Access Restriction","A.8.4":"Access to Source Code",
+  "A.8.5":"Secure Authentication","A.8.6":"Capacity Management",
+  "A.8.7":"Protection Against Malware","A.8.8":"Management of Technical Vulnerabilities",
+  "A.8.9":"Configuration Management","A.8.10":"Information Deletion",
+  "A.8.13":"Information Backup","A.8.15":"Logging","A.8.16":"Monitoring Activities",
+  "A.8.17":"Clock Synchronization","A.8.18":"Use of Privileged Utility Programs",
+  "A.8.19":"Installation of Software on Operational Systems",
+  "A.8.20":"Networks Security","A.8.21":"Security of Network Services",
+  "A.8.22":"Segregation of Networks","A.8.23":"Web Filtering",
+  "A.8.24":"Use of Cryptography","A.8.25":"Secure Development Life Cycle",
+  "A.8.26":"Application Security Requirements",
+  "A.8.27":"Secure System Architecture and Engineering Principles",
+  "A.8.28":"Secure Coding","A.8.29":"Security Testing in Development and Acceptance",
+  "A.8.30":"Outsourced Development","A.8.32":"Change Management",
+};
+
+// Build reverse map
+const ISO_TO_NIST = {};
+MAP.forEach(e => {
+  e.iso.forEach(({i,p}) => {
+    if(!ISO_TO_NIST[i]) ISO_TO_NIST[i]=[];
+    ISO_TO_NIST[i].push({nist:e.n, nistName:e.nn, partial:!!p});
+  });
+});
+
+// ── State ───────────────────────────────────────────────────────────────────
+let dir='nist', sel=null;
+
+// Store IDs in a lookup map instead of encoding in onclick
+const ITEM_IDS = [];
+
+function setDir(d){
+  dir=d; sel=null;
+  document.getElementById('btnN').className='dir-btn'+(d==='nist'?' an':'');
+  document.getElementById('btnI').className='dir-btn'+(d==='iso'?' ai':'');
+  document.getElementById('asideLbl').textContent=d==='nist'?'NIST Controls':'ISO 27001:2022 Controls';
+  document.getElementById('welcomeEl').style.display='flex';
+  document.getElementById('detailEl').style.display='none';
+  renderList();
+}
+
+function getListData(){
+  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  if(dir==='nist'){
+    return MAP.filter(e=>!q||e.n.toLowerCase().includes(q)||e.nn.toLowerCase().includes(q));
+  } else {
+    return Object.keys(ISO_NAMES).filter(id=>!q||id.toLowerCase().includes(q)||(ISO_NAMES[id]||'').toLowerCase().includes(q)).sort();
+  }
+}
+
+function renderList(){
+  const data=getListData();
+  const list=document.getElementById('asideList');
+  document.getElementById('asideCnt').textContent=data.length;
+  ITEM_IDS.length=0;
+
+  if(dir==='nist'){
+    list.innerHTML=data.map((e,idx)=>{
+      ITEM_IDS[idx]=e.n;
+      const active=sel===e.n?'sel-n':'';
+      return `<div class="li ${active}" data-idx="${idx}">
+        <span class="li-id">${e.n}</span>
+        <span class="li-nm">${e.nn}</span>
+        <span class="li-ct">${e.iso.length} ISO mapping${e.iso.length!==1?'s':''}</span>
+      </div>`;
+    }).join('');
+  } else {
+    list.innerHTML=data.map((id,idx)=>{
+      ITEM_IDS[idx]=id;
+      const nm=ISO_NAMES[id]||id;
+      const cnt=(ISO_TO_NIST[id]||[]).length;
+      const active=sel===id?'sel-i':'';
+      return `<div class="li ${active}" data-idx="${idx}">
+        <span class="li-id i">${id}</span>
+        <span class="li-nm">${nm}</span>
+        <span class="li-ct">${cnt} NIST mapping${cnt!==1?'s':''}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Attach events via delegation
+  list.onclick=function(e){
+    const li=e.target.closest('.li');
+    if(!li) return;
+    const idx=parseInt(li.dataset.idx,10);
+    if(!isNaN(idx)) pickItem(ITEM_IDS[idx]);
+  };
+}
+
+function pickItem(id){
+  sel=id;
+  renderList();
+  renderDetail();
+  const el=document.querySelector('.li.sel-n,.li.sel-i');
+  if(el) el.scrollIntoView({block:'nearest'});
+}
+
+// Cross-nav: clicking a mapped card switches direction
+function crossNav(id){
+  const isIso=/^[A-Z]|^\d/.test(id);
+  if(dir==='nist'&&isIso){ dir='iso'; document.getElementById('btnN').className='dir-btn'; document.getElementById('btnI').className='dir-btn ai'; document.getElementById('asideLbl').textContent='ISO 27001:2022 Controls'; }
+  else if(dir==='iso'&&!isIso){ dir='nist'; document.getElementById('btnN').className='dir-btn an'; document.getElementById('btnI').className='dir-btn'; document.getElementById('asideLbl').textContent='NIST Controls'; }
+  sel=id;
+  renderList();
+  renderDetail();
+  setTimeout(()=>{ const el=document.querySelector('.li.sel-n,.li.sel-i'); if(el) el.scrollIntoView({block:'nearest'}); },50);
+}
+
+// Store cross-nav targets
+const CROSS_IDS=[];
+
+function renderDetail(){
+  const det=document.getElementById('detailEl');
+  document.getElementById('welcomeEl').style.display='none';
+  det.style.display='block';
+  CROSS_IDS.length=0;
+
+  if(dir==='nist'){
+    const e=MAP.find(x=>x.n===sel);
+    if(!e) return;
+    const full=e.iso.filter(x=>!x.p).length;
+    const part=e.iso.filter(x=>x.p).length;
+    const cards=e.iso.length===0
+      ? `<div class="no-map">No direct ISO 27001:2022 mapping exists for this NIST control. This may be a privacy-specific or US federal requirement with no direct ISO equivalent.</div>`
+      : e.iso.map(({i,p},idx)=>{ CROSS_IDS[idx]=i; return `<div class="mc" data-ci="${idx}"><span class="mc-id mc-id-i">${i}</span><span class="mc-name">${ISO_NAMES[i]||i}</span>${p?'<span class="pb">Partial ★</span>':''}</div>`; }).join('');
+    det.innerHTML=`
+      <div class="dh dh-n"><div class="dh-id dh-id-n">${e.n}</div><div class="dh-name">${e.nn}</div><div class="dh-desc">${e.nd}</div></div>
+      <div class="stats-row"><span class="chip"><strong>${e.iso.length}</strong> ISO mappings</span><span class="chip"><strong>${full}</strong> full</span><span class="chip"><strong>${part}</strong> partial</span></div>
+      <div class="sec-label">Mapped ISO/IEC 27001:2022 Controls</div>
+      <div class="map-cards" id="mcards">${cards}</div>
+      ${part>0?`<div class="note">★ <strong>Partial:</strong> the ISO control does not fully satisfy the NIST control intent. Compensating measures may be needed. Source: NIST SP 800-53 Rev 5 ↔ ISO/IEC 27001:2022 Crosswalk (July 2023).</div>`:''}`;
+  } else {
+    const nm=ISO_NAMES[sel]||sel;
+    const maps=ISO_TO_NIST[sel]||[];
+    const full=maps.filter(x=>!x.partial).length;
+    const part=maps.filter(x=>x.partial).length;
+    const cards=maps.length===0
+      ? `<div class="no-map">No NIST 800-53 Rev 5 controls are mapped to this ISO 27001:2022 control in the official NIST crosswalk.</div>`
+      : maps.map(({nist,nistName,partial},idx)=>{ CROSS_IDS[idx]=nist; return `<div class="mc" data-ci="${idx}"><span class="mc-id mc-id-n">${nist}</span><span class="mc-name">${nistName}</span>${partial?'<span class="pb">ISO partial ★</span>':''}</div>`; }).join('');
+    det.innerHTML=`
+      <div class="dh dh-i"><div class="dh-id dh-id-i">${sel}</div><div class="dh-name">${nm}</div></div>
+      <div class="stats-row"><span class="chip"><strong>${maps.length}</strong> NIST mappings</span><span class="chip"><strong>${full}</strong> full</span><span class="chip"><strong>${part}</strong> partial</span></div>
+      <div class="sec-label">Mapped NIST SP 800-53 Rev 5 Controls</div>
+      <div class="map-cards" id="mcards">${cards}</div>
+      ${part>0?`<div class="note">★ <strong>ISO partial:</strong> the ISO control does not fully satisfy the corresponding NIST control intent. NIST tends to be more prescriptive. Source: NIST SP 800-53 Rev 5 ↔ ISO/IEC 27001:2022 Crosswalk (July 2023).</div>`:''}`;
+  }
+
+  // Attach click events via delegation (avoids any inline onclick quoting issues)
+  document.getElementById('mcards').onclick=function(ev){
+    const mc=ev.target.closest('.mc');
+    if(!mc) return;
+    const ci=parseInt(mc.dataset.ci,10);
+    if(!isNaN(ci)) crossNav(CROSS_IDS[ci]);
+  };
+}
+
+document.getElementById('q').addEventListener('input',()=>{ sel=null; renderList(); document.getElementById('welcomeEl').style.display='flex'; document.getElementById('detailEl').style.display='none'; });
+
+renderList();
+</script>
+</body>
+</html>
